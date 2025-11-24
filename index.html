@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Lawyer Case Manager</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<!-- GOOGLE FONTS -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Noto+Nastaliq+Urdu:wght@400;600&display=swap" rel="stylesheet">
+
+<!-- PDF EXPORT -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.9.2/html2pdf.bundle.min.js"></script>
+
+<!-- EXCEL EXPORT -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+
+<style>
+body{
+    margin:0;
+    padding:0;
+    font-family:'Poppins', sans-serif;
+    background:url('https://images.unsplash.com/photo-1589998059171-988d887df646?auto=format&fit=crop&w=1400&q=60');
+    background-size:cover;
+    background-position:center;
+    color:white;
+    min-height:100vh;
+}
+
+/* Glass Container */
+.container{
+    width:95%;
+    max-width:1000px;
+    margin:25px auto;
+    background:rgba(0,0,0,0.45);
+    padding:25px;
+    border-radius:20px;
+    backdrop-filter:blur(12px);
+    box-shadow:0 0 30px rgba(0,0,0,0.5);
+}
+
+/* Headings */
+h1,h2{
+    text-align:center;
+    font-weight:700;
+    color:gold;
+    text-shadow:0 0 10px black;
+}
+
+/* Inputs */
+label{
+    font-weight:600;
+    color:white;
+}
+input,select,textarea{
+    width:100%;
+    padding:12px;
+    border-radius:10px;
+    border:none;
+    margin-top:5px;
+    margin-bottom:15px;
+    background:rgba(255,255,255,0.8);
+    font-size:15px;
+}
+textarea{resize:none;}
+
+/* Button */
+button{
+    width:100%;
+    padding:15px;
+    border:none;
+    border-radius:12px;
+    font-size:17px;
+    font-weight:700;
+    cursor:pointer;
+    background:linear-gradient(135deg,#ffd700,#ff9c00);
+    color:#000;
+}
+
+/* Hide */
+.hidden{display:none;}
+
+/* Fieldset */
+fieldset{
+    border:2px solid rgba(255,255,255,0.3);
+    border-radius:12px;
+    padding:15px;
+    margin-bottom:15px;
+}
+legend{
+    font-weight:700;
+    color:gold;
+    text-shadow:0 0 5px black;
+}
+
+/* Urdu Font */
+.urdu{
+    font-family:'Noto Nastaliq Urdu';
+    font-size:18px;
+}
+</style>
+</head>
+<body>
+
+<div class="container" id="formArea">
+
+<h1>Bismillah<br><span class="urdu">بسم الله الرحمن الرحیم</span></h1>
+<h2>Lawyer Case Manager<br><span class="urdu">وکیل کیس مینیجر</span></h2>
+
+<!-- BASIC INFO -->
+<label>Party / Client Name <span class="urdu">فریق / مؤکل</span></label>
+<input id="party">
+
+<label>Contact Number <span class="urdu">رابطہ نمبر</span></label>
+<input id="contact">
+
+<label>Email Address <span class="urdu">ای میل</span></label>
+<input id="email">
+
+<label>Case Title <span class="urdu">کیس کا عنوان</span></label>
+<input id="caseTitle">
+
+<label>Case Type <span class="urdu">کیس کی قسم</span></label>
+<select id="caseType" onchange="showCaseFields()">
+    <option value="">Select / انتخاب کریں</option>
+    <option value="Civil">Civil</option>
+    <option value="Criminal">Criminal</option>
+    <option value="Family">Family</option>
+    <option value="Property">Property</option>
+    <option value="Tax">Tax</option>
+    <option value="Revenue">Revenue</option>
+    <option value="Custom">Custom</option>
+    <option value="FIA">FIA</option>
+    <option value="NAB">NAB</option>
+    <option value="Anti-Corruption">Anti-Corruption</option>
+    <option value="Other">Other</option>
+</select>
+
+<!-- CASE FIELDS CONTAINER -->
+<div id="caseFields"></div>
+
+<div class="buttons">
+    <button onclick="generatePDF()">Save as PDF</button>
+    <button onclick="exportToExcel()">Save as Excel</button>
+    <button onclick="saveToDrive()">Save to Google Drive</button>
+</div>
+<script>
+// Show Case Fields
+function showCaseFields(){
+    const type = document.getElementById('caseType').value;
+    const container = document.getElementById('caseFields');
+    const templates = {
+        'Civil': `
+            <fieldset>
+                <legend>Civil Case <span class="urdu">سول کیس</span></legend>
+                <label>Suit Type</label><input id="civil_suitType">
+                <label>Court Name</label><input id="civil_court">
+                <label>Judge Name</label><input id="civil_judge">
+                <label>Stage</label><input id="civil_stage">
+                <label>Case Number</label><input id="civil_number">
+                <label>Plaintiff</label><input id="civil_plaintiff">
+                <label>Defendant</label><input id="civil_defendant">
+                <label>Evidence Summary</label><textarea id="civil_evidence"></textarea>
+                <label>Next Hearing</label><input type="date" id="civil_nextHearing">
+                <label>Decision Date</label><input type="date" id="civil_decision">
+                <label>Appeal / Revision</label><input id="civil_appeal">
+            </fieldset>
+        `,
+        'Criminal': `
+            <fieldset>
+                <legend>Criminal Case <span class="urdu">فوجداری کیس</span></legend>
+                <label>FIR Number</label><input id="firNo">
+                <label>Police Station</label><input id="policeStation">
+                <label>Investigation Officer</label><input id="officer">
+                <label>Complainant</label><input id="complainant">
+                <label>Accused</label><input id="accused">
+                <label>Offence Details</label><textarea id="offence"></textarea>
+                <label>Next Hearing</label><input type="date" id="criminal_nextHearing">
+                <label>Bail Status</label><input id="criminal_bail">
+            </fieldset>
+        `,
+        'Family': `
+            <fieldset>
+                <legend>Family Case <span class="urdu">خاندانی کیس</span></legend>
+                <label>Nature of Case</label><select id="familyNature">
+                    <option>Khula</option><option>Divorce</option><option>Maintenance</option><option>Custody</option>
+                </select>
+                <label>Children Details</label><textarea id="familyChildren"></textarea>
+                <label>Nikahnama No</label><input id="nikahNo">
+                <label>Marriage Date</label><input type="date" id="marriageDate">
+                <label>Spouse Name</label><input id="spouseName">
+                <label>Maintenance Amount</label><input id="maintenance">
+                <label>Next Hearing</label><input type="date" id="familyHearing">
+            </fieldset>
+        `,
+        'Property': `
+            <fieldset>
+                <legend>Property Case</legend>
+                <label>Property Type</label><input id="propertyType">
+                <label>Location</label><input id="propertyLocation">
+                <label>Total Area</label><input id="propertyArea">
+                <label>Registry No</label><input id="propertyRegistry">
+                <label>Dispute Type</label><input id="propertyDispute">
+                <label>Opponent</label><input id="propertyOpponent">
+                <label>Next Hearing</label><input type="date" id="propertyHearing">
+            </fieldset>
+        `,
+        'Tax': `
+            <fieldset>
+                <legend>Tax Case</legend>
+                <label>Tax Type</label><input id="taxType">
+                <label>NTN</label><input id="taxNTN">
+                <label>Tax Year</label><input id="taxYear">
+                <label>Next Hearing</label><input type="date" id="taxHearing">
+            </fieldset>
+        `,
+        'Revenue': `
+            <fieldset>
+                <legend>Revenue Case <span class="urdu">ریونیو کیس</span></legend>
+                <label>Case Category</label><input id="revCategory">
+                <label>Khewat No</label><input id="revKhewat">
+                <label>Khasra No</label><input id="revKhasra">
+                <label>Khatooni No</label><input id="revKhatooni">
+                <label>Total Land Area</label><input id="revArea">
+                <label>Applicant / Petitioner</label><input id="revPetitioner">
+                <label>Respondent / Opponent</label><input id="revRespondent">
+                <label>Fard Details</label><textarea id="revFard"></textarea>
+                <label>Registry Number</label><input id="revRegistry">
+                <label>Mutation / Intiqal No</label><input id="revIntiqal">
+                <label>Land Type</label><select id="revLandType"><option>Agricultural</option><option>Residential</option><option>Commercial</option><option>State Land</option></select>
+                <label>Next Hearing</label><input type="date" id="revHearing">
+            </fieldset>
+        `,
+        'Custom': `
+            <fieldset>
+                <legend>Custom Case</legend>
+                <label>Custom Duty Issue</label><input id="customIssue">
+                <label>Penalty Amount</label><input id="customPenalty">
+                <label>Container No</label><input id="customContainer">
+                <label>Next Hearing</label><input type="date" id="customHearing">
+            </fieldset>
+        `,
+        'FIA': `
+            <fieldset>
+                <legend>FIA Case</legend>
+                <label>FIA Section</label><input id="fiaSection">
+                <label>Investigation Officer</label><input id="fiaOfficer">
+                <label>Complaint Type</label><input id="fiaComplaint">
+                <label>Next Hearing</label><input type="date" id="fiaHearing">
+            </fieldset>
+        `,
+        'NAB': `
+            <fieldset>
+                <legend>NAB Case</legend>
+                <label>NAB Reference No</label><input id="nabRef">
+                <label>Corruption Amount</label><input id="nabAmount">
+                <label>Investigator</label><input id="nabInvestigator">
+                <label>Next Hearing</label><input type="date" id="nabHearing">
+            </fieldset>
+        `,
+        'Anti-Corruption': `
+            <fieldset>
+                <legend>Anti-Corruption Case</legend>
+                <label>Complaint No</label><input id="antiComplaint">
+                <label>Accused Officer</label><input id="antiOfficer">
+                <label>Bribe Amount</label><input id="antiBribe">
+                <label>Next Hearing</label><input type="date" id="antiHearing">
+            </fieldset>
+        `,
+        'Other': `
+            <fieldset>
+                <legend>Other Case <span class="urdu">دیگر کیس</span></legend>
+                <label>Case Title <span class="urdu">کیس کا عنوان</span></label>
+                <input type="text" id="otherCaseTitle" placeholder="Enter case title">
+                <label>Party / Client Name <span class="urdu">فریق / مؤکل</span></label>
+                <input type="text" id="otherParty" placeholder="Enter client name">
+                <label>Contact Number <span class="urdu">رابطہ نمبر</span></label>
+                <input type="text" id="otherContact" placeholder="Enter contact number">
+                <label>Email Address <span class="urdu">ای میل</span></label>
+                <input type="email" id="otherEmail" placeholder="Enter email address">
+                <label>Case Details / Notes <span class="urdu">کیس کی تفصیلات</span></label>
+                <textarea id="otherNotes" placeholder="Write any notes or details about the case"></textarea>
+                <label>Next Hearing <span class="urdu">اگلی سماعت</span></label>
+                <input type="date" id="otherHearing">
+                <label>Attachments <span class="urdu">دستاویزات</span></label>
+                <input type="file" id="otherAttachments" multiple>
+            </fieldset>
+        `
+    };
+
+    container.innerHTML = templates[type] || '';
+}
+
+// PDF Generation
+function generatePDF(){
+    let element=document.getElementById("formArea");
+    html2pdf().from(element).set({
+        margin:0.4,
+        filename:"Case-Details.pdf",
+        html2canvas:{scale:2},
+        jsPDF:{unit:'in',format:'a4',orientation:'portrait'}
+    }).save();
+}
+
+// Excel Export
+function exportToExcel() {
+    const inputs = document.querySelectorAll('#formArea input, #formArea textarea, #formArea select');
+    let data = [];
+    inputs.forEach(input => {
+        data.push({Field: input.previousElementSibling.innerText, Value: input.value});
+    });
+    const worksheet = XLSX.utils.json_to_sheet(data);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Case Data");
+    XLSX.writeFile(workbook, "Case-Details.xlsx");
+}
+// PDF Generation
+function generatePDF(){
+    let element=document.getElementById("formArea");
+    html2pdf().from(element).set({
+        margin:0.4,
+        filename:"Case-Details.pdf",
+        html2canvas:{scale:2},
+        jsPDF:{unit:'in',format:'a4',orientation:'portrait'}
+    }).save();
+}
+
+// Excel Export
+function exportToExcel() {
+    const inputs = document.querySelectorAll('#formArea input, #formArea textarea, #formArea select');
+    let data = [];
+    inputs.forEach(input => {
+        data.push({Field: input.previousElementSibling.innerText, Value: input.value});
+    });
+    const worksheet = XLSX.utils.json_to_sheet(data);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Case Data");
+    XLSX.writeFile(workbook, "Case-Details.xlsx");
+}
+
+// Google Drive Save (downloads Excel, user can save to Drive)
+function saveToDrive(){
+    exportToExcel();
+    alert("File downloaded. You can save it to Google Drive from your device.");
+}
+</script>
+
+
+</body>
+</html>
